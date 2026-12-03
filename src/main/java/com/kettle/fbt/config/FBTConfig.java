@@ -22,6 +22,7 @@ public final class FBTConfig {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> TOWER_GROUND;
+    public static final ForgeConfigSpec.BooleanValue OBSIDIAN_CHESTS;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -41,6 +42,11 @@ public final class FBTConfig {
                         "#minecraft:leaves, #minecraft:logs, minecraft:lily_pad = cobblestone_mossy",
                         "minecraft:basalt, minecraft:polished_basalt, minecraft:smooth_basalt = basalt"),
                         o -> o instanceof String);
+        OBSIDIAN_CHESTS = b.comment(
+                        "Each floor's chests are Iron Chests' obsidian chests (blast-proof, 108 slots) when Iron Chests is installed.",
+                        "Obsidian chests can't join into a double chest, so the two halves are two chests, each with the floor's loot (same as the two halves before).",
+                        "Off, or without Iron Chests: a vanilla double chest.")
+                .define("obsidianChests", true);
         b.pop();
         SPEC = b.build();
     }

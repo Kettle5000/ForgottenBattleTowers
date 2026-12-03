@@ -1,5 +1,14 @@
 # FBT (Forgotten Battle Towers) – RLCraft 1.20.1 build
 
+## 1.0.16-rlcraft
+
+- **Tower chests are Iron Chests' obsidian chests** when Iron Chests is installed (`obsidianChests` in
+  `config/fbt-common.toml`, on by default). Obsidian chests can't join, so each floor's double chest is two obsidian
+  chests side by side, each with the floor's loot table, the same as the two halves before (blast-proof, 108 slots
+  each). Off, or without Iron Chests: the vanilla double chest as before. The block is looked up by id, so FBT doesn't
+  need Iron Chests to build or run. Tested: a surface tower built through `RLTowerBuilder.generate` on a test server
+  with Iron Chests 14.4.4 placed obsidian chests with their loot tables.
+
 ## 1.0.15-rlcraft
 
 - **Which ground makes which tower is a list now** (`config/fbt-common.toml`, `groundTypes`). Each line is blocks or

@@ -2,6 +2,7 @@ package com.kettle.fbt.structures.rlcraft;
 
 import com.kettle.fbt.ForgottenBattleTowersEntities;
 import com.kettle.fbt.BattleTowerGolemEntity;
+import com.kettle.fbt.config.FBTConfig;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -23,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.StairsShape;
+import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * 1.12 Battle Towers' tower builder (atomicstryker.battletowers.common.AS_WorldGenTower, the version RLCraft 2.9.3 and
@@ -394,8 +397,7 @@ public final class RLTowerBuilder {
             for (int chestlength = 0; chestlength < 2; chestlength++) {
                 BlockPos chestPos = new BlockPos(ix - chestlength, builderHeight + 7, kz + 3);
                 // 1.12 joins the two chests itself; in 1.20 the halves are set: the west one (x - 1) is the left half.
-                set(world, chestPos.getX(), chestPos.getY(), chestPos.getZ(), Blocks.CHEST.defaultBlockState()
-                        .setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, chestlength == 1 ? ChestType.LEFT : ChestType.RIGHT));
+                set(world, chestPos.getX(), chestPos.getY(), chestPos.getZ(), towerChest(chestlength));
                 if (loot != null) {
                     RandomizableContainerBlockEntity.setLootTable(world, random, chestPos, loot);
                 }
@@ -761,6 +763,26 @@ public final class RLTowerBuilder {
     // helpers: place air / place a block (flag 2 = tell clients, without block updates)
     private static void setAir(WorldGenLevel world, int x, int y, int z) {
         set(world, x, y, z, Blocks.AIR.defaultBlockState());
+    }
+
+    private static final ResourceLocation OBSIDIAN_CHEST = new ResourceLocation("ironchest", "obsidian_chest");
+
+    /**
+     * One half of a floor's chest pair, facing north: Iron Chests' obsidian chest when it's installed and obsidianChests is
+     * on (it can't join, so each half is its own chest), else a vanilla double-chest half (half 1 is the west/left one).
+     * Looked up by id, so FBT doesn't need Iron Chests to build.
+     */
+    private static BlockState towerChest(int half) {
+        if (FBTConfig.OBSIDIAN_CHESTS.get()) {
+            Block obsidian = ForgeRegistries.BLOCKS.getValue(OBSIDIAN_CHEST);   // air when Iron Chests isn't installed
+            if (obsidian != null && obsidian != Blocks.AIR) {
+                BlockState state = obsidian.defaultBlockState();
+                return state.hasProperty(HorizontalDirectionalBlock.FACING)
+                        ? state.setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH) : state;
+            }
+        }
+        return Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH)
+                .setValue(ChestBlock.TYPE, half == 1 ? ChestType.LEFT : ChestType.RIGHT);
     }
 
     private static void set(WorldGenLevel world, int x, int y, int z, BlockState state) {
