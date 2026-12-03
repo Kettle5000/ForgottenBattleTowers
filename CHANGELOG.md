@@ -2,12 +2,19 @@
 
 ## 1.0.16-rlcraft
 
-- **Tower chests are Iron Chests' obsidian chests** when Iron Chests is installed (`obsidianChests` in
-  `config/fbt-common.toml`, on by default). Obsidian chests can't join, so each floor's double chest is two obsidian
-  chests side by side, each with the floor's loot table, the same as the two halves before (blast-proof, 108 slots
-  each). Off, or without Iron Chests: the vanilla double chest as before. The block is looked up by id, so FBT doesn't
-  need Iron Chests to build or run. Tested: a surface tower built through `RLTowerBuilder.generate` on a test server
-  with Iron Chests 14.4.4 placed obsidian chests with their loot tables.
+- **Obsidian chests on the floors with the best loot** when Iron Chests is installed (`obsidianChests` in
+  `config/fbt-common.toml`, on by default): the golem's floor of every tower (a surface tower's top floor, a deep
+  tower's bottom floor), and floor 10 and up of an obsidian tower. Every other floor keeps the vanilla double chest.
+  Obsidian chests can't join, so a floor's double chest becomes two obsidian chests side by side, each with the
+  floor's loot table, the same as the two halves before (blast-proof, 108 slots each). Off, or without Iron Chests:
+  the vanilla double chest everywhere, as before. The block is looked up by id, so FBT doesn't need Iron Chests to
+  build or run.
+- **A floor's chests are no longer wiped by the floor built after it.** Building a floor clears the air inside it
+  and only skipped `minecraft:chest`, so any other chest on the floor below (here, the obsidian ones) was erased.
+  It now skips any loot container block entity too.
+- Tested on a test server with Iron Chests 14.4.4, building towers through `RLTowerBuilder.generate` and checking
+  every floor: a surface tower (obsidian chests on its top floor only), a deep tower (bottom floor only) and a
+  12-floor obsidian tower (floors 10 to 12 and the roof); every chest kept its loot table.
 
 ## 1.0.15-rlcraft
 

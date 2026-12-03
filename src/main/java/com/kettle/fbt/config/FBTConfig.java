@@ -43,7 +43,8 @@ public final class FBTConfig {
                         "minecraft:basalt, minecraft:polished_basalt, minecraft:smooth_basalt = basalt"),
                         o -> o instanceof String);
         OBSIDIAN_CHESTS = b.comment(
-                        "Each floor's chests are Iron Chests' obsidian chests (blast-proof, 108 slots) when Iron Chests is installed.",
+                        "The chests on a tower's golem floor (a surface tower's top floor, a deep tower's bottom floor) and on floor 10 and up of",
+                        "obsidian towers are Iron Chests' obsidian chests (blast-proof, 108 slots) when Iron Chests is installed. Other floors keep vanilla chests.",
                         "Obsidian chests can't join into a double chest, so the two halves are two chests, each with the floor's loot (same as the two halves before).",
                         "Off, or without Iron Chests: a vanilla double chest.")
                 .define("obsidianChests", true);

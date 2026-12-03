@@ -303,7 +303,7 @@ public final class RLTowerBuilder {
                             } else if (xIterator > -6 && xIterator < 5) {
                                 if (floorIterator == 5) {
                                     buildFloorPiece(world, iCurrent, jCurrent, zCurrent, towerChosen);
-                                } else if (!world.getBlockState(new BlockPos(iCurrent, jCurrent, zCurrent)).is(Blocks.CHEST)) {
+                                } else if (!isTowerChest(world, new BlockPos(iCurrent, jCurrent, zCurrent))) {
                                     setAir(world, iCurrent, jCurrent, zCurrent); // keeps the chests of the floor below
                                 }
                             }
@@ -393,11 +393,15 @@ public final class RLTowerBuilder {
                     loot = new ResourceLocation("fbt", "chests/obsidian_last_floor");
                 }
             }
+            // Obsidian chests (with Iron Chests) only where the best loot is: the golem's floor of every tower
+            // (a surface tower's top floor, a deep tower's bottom floor), and floor 10 and up of an obsidian tower.
+            boolean golemFloor = !underground && topFloor || underground && floor == 1;
+            boolean obsidianChests = golemFloor || towerChosen == RLTowerType.OBSIDIAN && floor >= 10;
             // place both halves of the double chest and give each its loot table (filled when a player first opens it)
             for (int chestlength = 0; chestlength < 2; chestlength++) {
                 BlockPos chestPos = new BlockPos(ix - chestlength, builderHeight + 7, kz + 3);
                 // 1.12 joins the two chests itself; in 1.20 the halves are set: the west one (x - 1) is the left half.
-                set(world, chestPos.getX(), chestPos.getY(), chestPos.getZ(), towerChest(chestlength));
+                set(world, chestPos.getX(), chestPos.getY(), chestPos.getZ(), towerChest(chestlength, obsidianChests));
                 if (loot != null) {
                     RandomizableContainerBlockEntity.setLootTable(world, random, chestPos, loot);
                 }
@@ -768,12 +772,21 @@ public final class RLTowerBuilder {
     private static final ResourceLocation OBSIDIAN_CHEST = new ResourceLocation("ironchest", "obsidian_chest");
 
     /**
-     * One half of a floor's chest pair, facing north: Iron Chests' obsidian chest when it's installed and obsidianChests is
-     * on (it can't join, so each half is its own chest), else a vanilla double-chest half (half 1 is the west/left one).
-     * Looked up by id, so FBT doesn't need Iron Chests to build.
+     * True for the floor below's chests, which clearing a floor's space must keep: a vanilla chest, or any other loot
+     * container (Iron Chests' obsidian chest isn't Blocks.CHEST, so checking only that cleared it).
      */
-    private static BlockState towerChest(int half) {
-        if (FBTConfig.OBSIDIAN_CHESTS.get()) {
+    private static boolean isTowerChest(WorldGenLevel world, BlockPos pos) {
+        return world.getBlockState(pos).is(Blocks.CHEST) || world.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity;
+    }
+
+    /**
+     * One half of a floor's chest pair, facing north. On an obsidian floor (golem floor, or obsidian tower floor 10+):
+     * Iron Chests' obsidian chest when it's installed and obsidianChests is on (it can't join, so each half is its own
+     * chest). Otherwise a vanilla double-chest half (half 1 is the west/left one). Looked up by id, so FBT doesn't need
+     * Iron Chests to build.
+     */
+    private static BlockState towerChest(int half, boolean obsidianFloor) {
+        if (obsidianFloor && FBTConfig.OBSIDIAN_CHESTS.get()) {
             Block obsidian = ForgeRegistries.BLOCKS.getValue(OBSIDIAN_CHEST);   // air when Iron Chests isn't installed
             if (obsidian != null && obsidian != Blocks.AIR) {
                 BlockState state = obsidian.defaultBlockState();
