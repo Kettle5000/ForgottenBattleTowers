@@ -1,5 +1,15 @@
 # FBT (Forgotten Battle Towers) – RLCraft 1.20.1 build
 
+## 1.0.17-rlcraft
+
+- **Opening or hitting an obsidian chest now wakes the tower golem.** The golem's wake-up check only counted
+  vanilla `ChestBlock`s, and Iron Chests' obsidian chest is a `BaseEntityBlock`, so since 1.0.16 put obsidian
+  chests on the golem floor, players could loot it without waking the golem. The check now also counts any block
+  whose block entity is a container with a lid (`Container` + `LidBlockEntity`), which covers every Iron Chests
+  chest and other modded chests. Ender chests (lid, not a container) and barrels/hoppers/furnaces (no lid) still
+  don't wake it.
+- `mods.toml` version was left at 1.0.15; it now matches the build version.
+
 ## 1.0.16-rlcraft
 
 - **Obsidian chests on the floors with the best loot** when Iron Chests is installed (`obsidianChests` in

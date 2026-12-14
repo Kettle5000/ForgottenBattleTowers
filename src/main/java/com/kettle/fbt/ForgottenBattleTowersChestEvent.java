@@ -1,10 +1,13 @@
 package com.kettle.fbt;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.LidBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
@@ -31,7 +34,7 @@ public class ForgottenBattleTowersChestEvent {
          Player player = event.getEntity();
          BlockState state = level.getBlockState(pos);
          // a chest: wake any golem nearby; cancel the click if one woke
-         if (state.getBlock() instanceof ChestBlock chestBlock) {
+         if (isChest(level, pos, state)) {
             event.setCanceled(notifyEntitiesNearby(level, pos, player));
          }
       }
@@ -47,7 +50,7 @@ public class ForgottenBattleTowersChestEvent {
          BlockPos pos = event.getPos();
          Player player = event.getEntity();
          BlockState state = level.getBlockState(pos);
-         if (state.getBlock() instanceof ChestBlock) {
+         if (isChest(level, pos, state)) {
             event.setCanceled(notifyEntitiesNearby(level, pos, player));
          }
       }
@@ -70,6 +73,21 @@ public class ForgottenBattleTowersChestEvent {
             event.setCanceled(true);
          }
       }
+   }
+
+   /**
+    * True for anything that works like a chest: a vanilla chest (or trapped chest), or a modded chest whose block entity
+    * is a container with a lid, like Iron Chests' obsidian chest (its block isn't a ChestBlock, so the old check
+    * missed it and the golem slept through the golem floor's obsidian chests). Ender chests have a lid but aren't a
+    * container, and barrels/hoppers/furnaces have no lid, so none of those wake the golem.
+    */
+   private static boolean isChest(Level level, BlockPos pos, BlockState state) {
+      if (state.getBlock() instanceof ChestBlock) {
+         return true;
+      }
+
+      BlockEntity blockEntity = level.getBlockEntity(pos);
+      return blockEntity instanceof Container && blockEntity instanceof LidBlockEntity;
    }
 
    // wakes every golem within 10 blocks of the chest and points it at the player; true if any was found
